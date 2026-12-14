@@ -2,23 +2,23 @@
 
 ## Overview
 
-An end-to-end data analytics project focused on evaluating call center operations, customer service quality, and operational efficiency using SQL, Python, and Power BI.
+An end-to-end data analytics project focused on evaluating call center performance, customer waiting times, Service Level Agreement (SLA) compliance, and call abandonment using PostgreSQL, Python, and Power BI.
 
-## Main Research Question
+The project combines SQL-based exploratory analysis with statistical analysis to identify operational patterns and areas of poor service performance.
+
+## Research Question
 
 **What factors influence customer waiting times and non-compliance with Service Level Agreements (SLAs) in a customer service center?**
 
 ## Project Objectives
 
-The project investigates five main questions:
+The analysis focuses on five objectives:
 
-1. Which days and hours have the highest call demand?
-2. During which time periods are customer waiting times the longest?
-3. What percentage of customers exceed the established maximum waiting time?
-4. Is there a relationship between call volume and waiting time?
-5. How many agents would be required to improve service levels under different operational scenarios?
-
-The fifth objective introduces a workforce modeling and simulation component.
+1. Examine call demand patterns across days of the week and operating hours.
+2. Evaluate customer waiting times and identify periods of poor waiting-time performance.
+3. Measure SLA compliance and identify departments with the highest non-compliance.
+4. Examine differences in waiting times, SLA compliance, and abandonment across service departments.
+5. Explore the relationship between call volume and average waiting time.
 
 ## Database Structure
 
@@ -29,7 +29,7 @@ The project uses a relational PostgreSQL database with four tables:
 - **callers:** Customer references, account types, and regions.
 - **queues:** Service departments and their operational parameters, including SLA thresholds.
 
-The database contains **800 call records**, distributed across five service departments.
+The database contains **800 call records** distributed across five service departments. All departments have an SLA threshold of **30 seconds**.
 
 ## SQL Exploratory Analysis
 
@@ -46,7 +46,19 @@ Ten SQL analyses were developed to investigate call center performance.
 | Q07 | Agent Performance |
 | Q08 | First Contact Resolution |
 | Q09 | Department Ranking |
-| Q10 | Advanced Analysis Using CTEs and Window Functions |
+| Q10 | Day-Hour Analysis Using CTEs and Window Functions |
+
+## Python Statistical Analysis
+
+Python was used to examine waiting-time distributions, compare descriptive performance indicators, and investigate time-based patterns.
+
+The analysis included:
+
+- Waiting-time distribution, descriptive statistics, skewness, and potential outliers using the IQR method.
+- Exploratory correlation analysis between call volume and average waiting time at the day-hour level.
+- Descriptive comparison of waiting times and SLA performance across departments.
+- Waiting-time and SLA breach analysis by day of the week and hour of the day.
+- Assessment of analytical limitations, including repeated calls from the same customers.
 
 ## Key Findings
 
@@ -56,8 +68,7 @@ Ten SQL analyses were developed to investigate call center performance.
 - **695** calls were answered (86.88%).
 - **105** calls were abandoned.
 - The overall abandonment rate was **13.13%**.
-- The average waiting time was **24.81 seconds**.
-- The median waiting time was **20 seconds**.
+- Among answered calls, the average waiting time was **24.81 seconds**, and the median was **20 seconds**.
 
 ### 2. Demand Patterns
 
@@ -68,12 +79,10 @@ Ten SQL analyses were developed to investigate call center performance.
 
 ### 3. SLA Compliance
 
-The established SLA threshold is 30 seconds across all five departments.
-
 Among the 695 answered calls with recorded waiting times:
 
-- **509 calls (73.24%)** met the SLA.
-- **186 calls (26.76%)** exceeded the maximum waiting time.
+- **509 calls (73.24%)** met the 30-second SLA.
+- **186 calls (26.76%)** exceeded the SLA threshold.
 
 Department-level compliance varied considerably:
 
@@ -87,16 +96,53 @@ Department-level compliance varied considerably:
 
 Complaints recorded the lowest SLA compliance, while Billing achieved the highest.
 
-### 4. Department Performance and Abandonment
+### 4. Department Waiting-Time Performance
 
-- Technical Support received the highest number of calls (**223**).
+Average waiting times also differed across departments:
+
+| Department | Average Waiting Time |
+|---|---:|
+| Billing | 13.36 seconds |
+| Account Changes | 21.17 seconds |
+| Sales | 25.62 seconds |
+| Technical Support | 32.27 seconds |
+| Complaints | 37.12 seconds |
+
+Complaints and Technical Support showed the most concerning waiting-time indicators. Technical Support also recorded the highest absolute number of SLA breaches (**82**), while Complaints had the highest breach rate.
+
+### 5. Time-Based Waiting-Time Performance
+
+The analysis identified variations across days and operating hours:
+
+- Thursday recorded the highest average waiting time among weekdays (**27.26 seconds**).
+- Wednesday had the highest weekday SLA breach rate (**32.77%**).
+- At 15:00, the SLA breach rate was **33.85%**, the highest among the main operating hours.
+- 10:00 recorded the highest absolute number of hourly SLA breaches (**24**).
+
+Some periods had relatively few observations, so their performance estimates should be interpreted cautiously.
+
+### 6. Call Volume and Waiting Time
+
+The correlation analysis did not identify a statistically significant relationship between call volume and average waiting time at the day-hour level:
+
+| Test | Correlation | p-value |
+|---|---:|---:|
+| Pearson | -0.099 | 0.316 |
+| Spearman | -0.015 | 0.878 |
+
+Both coefficients indicate negligible associations in the analyzed sample. Therefore, call volume alone does not explain the observed variation in waiting times.
+
+### 7. Customer Abandonment
+
+Abandonment rates varied across departments:
+
 - Complaints recorded the highest abandonment rate (**16.28%**).
-- Sales had the second-highest abandonment rate (**16.03%**).
-- Technical Support had the lowest abandonment rate (**10.31%**).
+- Sales had the second-highest rate (**16.03%**).
+- Technical Support recorded the lowest rate (**10.31%**).
 
-Call volume alone does not explain differences in service performance.
+These results show that customer abandonment is another important dimension of service performance.
 
-### 5. Agent Performance
+### 8. Agent Performance
 
 Agent performance was examined using call volume, average handling time, and average customer waiting time.
 
@@ -106,44 +152,49 @@ Agent performance was examined using call volume, average handling time, and ave
 
 These indicators provide an initial performance overview but are not sufficient on their own to establish overall agent effectiveness.
 
-### 6. First Contact Resolution
+### 9. First Contact Resolution
 
 The overall First Contact Resolution (FCR) rate was **73.53%**, corresponding to 511 of the 695 answered calls.
-
-Department-level results showed:
 
 - Complaints achieved the highest FCR rate (**83.33%**).
 - Billing recorded the lowest FCR rate (**69.78%**).
 
-These results highlight that SLA compliance and first contact resolution measure different dimensions of service quality.
+SLA compliance and first contact resolution measure different dimensions of service quality.
+
+## Analytical Limitations
+
+- The analysis is primarily descriptive and exploratory; it does not establish causal relationships.
+- The correlation analysis is based on day-hour observations and should be interpreted as exploratory.
+- Repeated calls from the same customers may introduce dependence between observations. The Kruskal-Wallis test was therefore not performed to compare departments.
+- Waiting-time and SLA analyses include answered calls with recorded waiting times. Abandoned calls are excluded from these calculations.
+- Some days and hours have relatively few observations, limiting the reliability of individual estimates.
 
 ## Tools and Technologies
 
-- **PostgreSQL:** Relational database design, data quality checks, exploratory SQL queries, aggregations, joins, CTEs, and window functions.
-- **Python:** Statistical analysis, data visualization, and workforce simulation.
-- **Power BI:** Interactive dashboard development and business performance reporting.
+- **PostgreSQL:** Relational database design, data validation, exploratory SQL queries, joins, aggregations, CTEs, and window functions.
+- **Python:** Data analysis, descriptive statistics, exploratory correlation analysis, and statistical investigation using pandas, NumPy, SciPy, and SQLAlchemy.
+- **Power BI:** Planned tool for interactive dashboard development and business performance reporting.
 
 ## Project Workflow
 
 1. Database creation and relational structure.
-2. Data quality assessment and validation.
+2. Data import and validation.
 3. Exploratory analysis using SQL.
-4. Statistical analysis using Python.
-5. Workforce scenario modeling and simulation.
-6. Dashboard development using Power BI.
+4. Statistical and descriptive analysis using Python.
+5. Interactive dashboard development using Power BI.
 
 ## Current Project Status
 
-**Completed:**
-- Database development and data import.
-- Data quality assessment.
-- Ten exploratory SQL analyses.
-- Initial identification of call demand patterns, waiting times, SLA compliance, abandonment, agent performance, and first contact resolution.
+**Completed**
+- PostgreSQL database development and data import.
+- Data validation and exploratory SQL analysis (10 queries).
+- Statistical analysis of waiting-time distributions.
+- Department-level waiting-time and SLA performance analysis.
+- Day-of-week and hourly waiting-time analysis.
+- Exploratory correlation analysis between call volume and average waiting time.
+- Documentation of key findings and analytical limitations.
 
-**Next Steps:**
-- Investigate waiting time patterns across days and hours in greater detail.
-- Analyze the statistical relationship between call volume and waiting time using Python.
-- Develop workforce capacity scenarios to estimate the number of agents required under different service-level targets.
-- Build an interactive Power BI dashboard.
+**Next Step**
+- Develop an interactive Power BI dashboard to communicate the main findings and support exploration of call center performance.
 
-The project aims to move beyond descriptive reporting toward statistical analysis and operational decision support.
+The project aims to provide a data-driven overview of call center operations and identify areas where service performance can be improved.
